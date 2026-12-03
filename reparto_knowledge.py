@@ -1,8 +1,3 @@
-"""
-reparto_knowledge.py
-Carga y consulta de la base de conocimiento del problema:
-catálogo de motocicletas, matriz de distancias y dataset de paquetes.
-"""
 
 import json
 import os
@@ -40,7 +35,6 @@ def obtener_distancia(matriz_distancias: Dict, zona_a: str, zona_b: str) -> floa
 
 
 def cargar_tipos(path: str = None) -> List[Dict]:
-    """Catálogo de tipos de paquete (rangos de peso/volumen, fragilidad, etc.)."""
     path = path or os.path.join(DATOS_DIR, "tipos_paquete.json")
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -48,7 +42,6 @@ def cargar_tipos(path: str = None) -> List[Dict]:
 
 @lru_cache(maxsize=None)
 def cargar_parametros(path: str = None) -> Dict:
-    """Parámetros de operación: jornada, velocidad promedio, tiempos de servicio y carga."""
     path = path or os.path.join(DATOS_DIR, "parametros_operacion.json")
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)

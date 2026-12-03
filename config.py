@@ -1,7 +1,3 @@
-"""
-config.py
-Parámetros por defecto del Algoritmo Genético y de la aplicación.
-"""
 
 AG_CONFIG_DEFECTO = {
     "tam_poblacion": 80,

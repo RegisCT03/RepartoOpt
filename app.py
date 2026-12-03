@@ -1,7 +1,3 @@
-"""
-app.py
-Rutas principales de la aplicación web de RepartoOpt.
-"""
 
 import json
 import os
@@ -19,8 +15,6 @@ URGENCIAS_VALIDAS = {"alta", "media", "baja"}
 
 
 def _leer_paquetes_subidos(archivo):
-    """Lee la lista de paquetes (JSON) que entrega el usuario y la valida.
-    Devuelve (lista_de_paquetes, mensaje_de_error)."""
     try:
         datos = json.load(archivo)
     except Exception:

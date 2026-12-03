@@ -1,7 +1,3 @@
-"""
-models.py
-Clases del dominio: Paquete, Motocicleta, Gen e Individuo.
-"""
 
 from dataclasses import dataclass, field
 from typing import List
@@ -11,13 +7,11 @@ URGENCIA_PESO = {"alta": 3, "media": 2, "baja": 1}
 
 
 def hora_a_min(hora: str) -> int:
-    """'08:30' -> 510 (minutos desde las 00:00)."""
     hh, mm = hora.split(":")
     return int(hh) * 60 + int(mm)
 
 
 def min_a_hora(minutos: float) -> str:
-    """510 -> '08:30'."""
     m = int(round(minutos))
     return f"{m // 60:02d}:{m % 60:02d}"
 
@@ -27,12 +21,12 @@ class Paquete:
     paquete_id: int
     peso_kg: float
     volumen_m3: float
-    urgencia: str          # "alta" | "media" | "baja"
+    urgencia: str
     fragil: bool
     zona_entrega: str
-    tipo: str = "General"   # tipo del catálogo tipos_paquete.json
-    ventana_inicio: str = "08:00"   # hora más temprana de entrega (HH:MM)
-    ventana_fin: str = "18:00"      # hora límite de entrega (HH:MM)
+    tipo: str = "General"
+    ventana_inicio: str = "08:00"
+    ventana_fin: str = "18:00"
 
     @property
     def ventana_inicio_min(self) -> int:
@@ -58,17 +52,15 @@ class Motocicleta:
 
 @dataclass
 class Gen:
-    """Representa la asignación de UN paquete dentro del individuo."""
     paquete_id: int
     moto_id: str
     viaje_id: int
-    posicion: str      # "frontal-baja", "frontal-alta", "trasera-baja", "trasera-alta"
-    orden: int          # orden de entrega dentro de esa moto/viaje
+    posicion: str
+    orden: int
 
 
 @dataclass
 class Individuo:
-    """Un individuo es una lista de genes, uno por cada paquete."""
     genes: List[Gen] = field(default_factory=list)
     aptitud: float = None
 

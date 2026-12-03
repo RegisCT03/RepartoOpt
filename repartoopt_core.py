@@ -1,8 +1,3 @@
-"""
-repartoopt_core.py
-Orquesta un escenario completo: carga datos, ejecuta el AG,
-genera las gráficas y prepara los resultados formateados.
-"""
 
 import os
 from typing import Dict

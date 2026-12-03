@@ -1,8 +1,3 @@
-"""
-genetic_algorithm.py
-Núcleo del Algoritmo Genético para RepartoOpt:
-inicialización, función de aptitud, selección, cruza, mutación y poda.
-"""
 
 import random
 from typing import List, Dict, Tuple
@@ -13,9 +8,6 @@ from reparto_knowledge import obtener_distancia
 from rutas import simular_rutas
 
 
-# ---------------------------------------------------------------------------
-# 1. Inicialización
-# ---------------------------------------------------------------------------
 
 def generar_individuo(paquetes: List[Paquete], motos: List[Motocicleta]) -> Individuo:
     genes = []
@@ -33,9 +25,6 @@ def inicializar_poblacion(tam_poblacion: int, paquetes: List[Paquete],
     return [generar_individuo(paquetes, motos) for _ in range(tam_poblacion)]
 
 
-# ---------------------------------------------------------------------------
-# 2. Reparación (garantiza que cada individuo respete la capacidad de las motos)
-# ---------------------------------------------------------------------------
 
 def _peso_volumen_grupo(genes_grupo, paquetes_por_id):
     peso = sum(paquetes_por_id[g.paquete_id].peso_kg for g in genes_grupo)
@@ -60,12 +49,10 @@ def reparar_individuo(individuo: Individuo, paquetes: List[Paquete],
             peso, volumen = _peso_volumen_grupo(grupo, paquetes_por_id)
 
             while (peso > moto.capacidad_peso_kg or volumen > moto.capacidad_volumen_m3) and grupo:
-                # Se saca el paquete más pesado del grupo sobrecargado
                 gen_a_mover = max(grupo, key=lambda g: paquetes_por_id[g.paquete_id].peso_kg)
                 grupo.remove(gen_a_mover)
                 pkt = paquetes_por_id[gen_a_mover.paquete_id]
 
-                # Buscar otra combinación moto/viaje con espacio suficiente
                 destino = None
                 for (m2_id, v2) in combos:
                     if (m2_id, v2) == (moto_id, viaje_id):
@@ -79,7 +66,6 @@ def reparar_individuo(individuo: Individuo, paquetes: List[Paquete],
                         break
 
                 if destino is None:
-                    # No hay espacio en ningún lado: se deja en el grupo con menor sobrecarga relativa
                     destino = (moto_id, viaje_id)
 
                 gen_a_mover.moto_id, gen_a_mover.viaje_id = destino
@@ -94,8 +80,6 @@ def reparar_individuo(individuo: Individuo, paquetes: List[Paquete],
 
 
 def _normalizar_orden(individuo: Individuo):
-    """Renumera 'orden' como 1..n dentro de cada moto/viaje, conservando el orden
-    relativo que tengan los genes (el orden de entrega lo evoluciona el AG)."""
     combos = {(g.moto_id, g.viaje_id) for g in individuo.genes}
     for (moto_id, viaje_id) in combos:
         grupo = sorted([g for g in individuo.genes
@@ -105,9 +89,6 @@ def _normalizar_orden(individuo: Individuo):
             g.orden = i
 
 
-# ---------------------------------------------------------------------------
-# 3. Variables a optimizar
-# ---------------------------------------------------------------------------
 
 def calcular_aprovechamiento(individuo: Individuo, motos: List[Motocicleta],
                               paquetes: List[Paquete]) -> float:
@@ -129,7 +110,6 @@ def calcular_aprovechamiento(individuo: Individuo, motos: List[Motocicleta],
 
 def calcular_urgencias(individuo: Individuo, motos: List[Motocicleta],
                        paquetes: List[Paquete], rutas: List[Dict] = None) -> float:
-    """% de paquetes de urgencia alta entregados dentro de su ventana de tiempo."""
     rutas = rutas or simular_rutas(individuo, motos, paquetes)
     urgentes = {p.paquete_id for p in paquetes if p.urgencia == "alta"}
     if not urgentes:
@@ -141,7 +121,6 @@ def calcular_urgencias(individuo: Individuo, motos: List[Motocicleta],
 
 def calcular_combustible(individuo: Individuo, motos: List[Motocicleta],
                          paquetes: List[Paquete], rutas: List[Dict] = None) -> float:
-    """Litros totales: suma de (distancia de cada ruta / rendimiento de su moto)."""
     rutas = rutas or simular_rutas(individuo, motos, paquetes)
     return sum(r["litros"] for r in rutas)
 
@@ -165,9 +144,6 @@ def calcular_balance(individuo: Individuo, paquetes: List[Paquete]) -> float:
 
 
 def calcular_violaciones_fragilidad(individuo: Individuo, paquetes: List[Paquete]) -> int:
-    """Regla de fragilidad (base de conocimiento): un paquete frágil en posición
-    baja no debe tener encima, en el mismo lado del compartimento, un paquete más
-    pesado. Devuelve el número de violaciones de la regla."""
     paquetes_por_id = {p.paquete_id: p for p in paquetes}
     encima_de = {"frontal-baja": "frontal-alta", "trasera-baja": "trasera-alta"}
     violaciones = 0
@@ -184,9 +160,6 @@ def calcular_violaciones_fragilidad(individuo: Individuo, paquetes: List[Paquete
     return violaciones
 
 
-# ---------------------------------------------------------------------------
-# 4. Función de aptitud
-# ---------------------------------------------------------------------------
 
 PESOS_DEFECTO = {"w1": 0.4, "w2": 0.4, "w3": 0.1, "w4": 0.1, "w5": 2.0}
 
@@ -223,9 +196,6 @@ def evaluar_variables(individuo: Individuo, motos: List[Motocicleta],
     }
 
 
-# ---------------------------------------------------------------------------
-# 5. Selección (torneo), Cruza, Mutación, Poda
-# ---------------------------------------------------------------------------
 
 def seleccion_torneo(poblacion: List[Individuo], k: int = 3) -> Individuo:
     participantes = random.sample(poblacion, min(k, len(poblacion)))
@@ -243,7 +213,6 @@ def generar_parejas(poblacion: List[Individuo]) -> List[Tuple[Individuo, Individ
 
 def cruza(padre1: Individuo, padre2: Individuo, paquetes: List[Paquete],
           motos: List[Motocicleta]) -> Tuple[Individuo, Individuo]:
-    """Cruza de un punto sobre la lista de genes (ordenada por paquete_id)."""
     n = len(padre1.genes)
     punto = random.randint(1, n - 1) if n > 1 else 1
 
@@ -265,14 +234,12 @@ def mutacion(individuo: Individuo, prob_mutacion: float, paquetes: List[Paquete]
     for gen in individuo.genes:
         r = random.random()
         if r < prob_mutacion:
-            # Reasignación: otra moto, viaje y posición, y un lugar al azar en la ruta
             moto = random.choice(motos)
             gen.moto_id = moto.moto_id
             gen.viaje_id = random.randint(1, moto.viajes_max_por_dia)
             gen.posicion = random.choice(POSICIONES)
             gen.orden = random.uniform(0, len(individuo.genes))
         elif r < 2 * prob_mutacion:
-            # Cambio de orden: mueve el paquete a otro lugar de su misma ruta
             gen.orden = random.uniform(0, len(individuo.genes))
     return reparar_individuo(individuo, paquetes, motos)
 
@@ -282,9 +249,6 @@ def poda(poblacion: List[Individuo], tam_maximo: int) -> List[Individuo]:
     return ordenados[:tam_maximo]
 
 
-# ---------------------------------------------------------------------------
-# 6. Ciclo principal del AG
-# ---------------------------------------------------------------------------
 
 def ejecutar_ag(paquetes: List[Paquete], motos: List[Motocicleta],
                  tam_poblacion: int = 40, generaciones: int = 60,

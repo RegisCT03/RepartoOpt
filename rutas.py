@@ -1,9 +1,3 @@
-"""
-rutas.py
-Simula cada ruta de entrega (una por moto y viaje): calcula la distancia entre
-cada par de puntos consecutivos, la hora de llegada a cada parada y verifica
-si se cumple la ventana de tiempo de cada paquete.
-"""
 
 from typing import List, Dict
 
@@ -14,16 +8,6 @@ from reparto_knowledge import cargar_distancias, cargar_parametros, obtener_dist
 def simular_rutas(individuo: Individuo, motos: List[Motocicleta],
                   paquetes: List[Paquete], distancias: Dict = None,
                   params: Dict = None) -> List[Dict]:
-    """Devuelve una lista de rutas (una por moto/viaje) con el detalle de cada parada.
-
-    Modelo de tiempo:
-      - La moto sale de BASE `tiempo_carga_min` después de que está disponible
-        (inicio de la jornada, o regreso del viaje anterior).
-      - Tiempo de traslado = distancia / velocidad promedio.
-      - Si llega antes de que abra la ventana, espera hasta `ventana_inicio`.
-      - La entrega cumple si empieza a más tardar en `ventana_fin`.
-      - Cada entrega toma `tiempo_servicio_min`.
-    """
     distancias = distancias or cargar_distancias()
     params = params or cargar_parametros()
     inicio_jornada = hora_a_min(params["hora_inicio_jornada"])

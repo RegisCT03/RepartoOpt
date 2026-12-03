@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}RepartoOpt{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/repartoopt.css') }}">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar__inner">
+        <a class="marca" href="{{ url_for('main.index') }}">
+            <svg class="marca__icono" viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="6" cy="24" r="3.5"/><circle cx="26" cy="8" r="3.5"/>
+                <path d="M6 24 C 6 14, 26 18, 26 8" fill="none" stroke-width="2.5" stroke-dasharray="3 3"/>
+            </svg>
+            <span>RepartoOpt</span>
+        </a>
+        <nav class="pasos" aria-label="Flujo de trabajo">
+            <a class="paso {{ 'paso--activo' if pagina == 'inicio' }}" href="{{ url_for('main.index') }}"
+               {% if pagina == 'inicio' %}aria-current="page"{% endif %}>
+                <span class="paso__num">1</span>Datos del día
+            </a>
+            <a class="paso {{ 'paso--activo' if pagina == 'configurar' }}" href="{{ url_for('main.configurar') }}"
+               {% if pagina == 'configurar' %}aria-current="page"{% endif %}>
+                <span class="paso__num">2</span>Configurar
+            </a>
+            <a class="paso {{ 'paso--activo' if pagina == 'resultados' }}" href="{{ url_for('main.resultados') }}"
+               title="Si no vienes de Configurar, se ejecuta con los parámetros por defecto"
+               {% if pagina == 'resultados' %}aria-current="page"{% endif %}>
+                <span class="paso__num">3</span>Resultados
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main class="contenedor">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="pie">
+    <div class="contenedor">RepartoOpt: asignación de paquetes y rutas de reparto con algoritmo genético.</div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/repartoopt.js') }}"></script>
+</body>
+</html>

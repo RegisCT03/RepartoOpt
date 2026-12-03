@@ -1,8 +1,3 @@
-"""
-repartoopt_result.py
-Estructura y formatea la salida del AG en tablas listas para mostrar
-en la interfaz (o en el reporte).
-"""
 
 from typing import List, Dict
 from models import Individuo, Paquete, Motocicleta
@@ -10,7 +5,6 @@ from rutas import simular_rutas
 
 
 def individuo_a_tabla(individuo: Individuo, paquetes: List[Paquete]) -> List[Dict]:
-    """Convierte un individuo en una lista de filas (dict) para tabla HTML/reporte."""
     paquetes_por_id = {p.paquete_id: p for p in paquetes}
     filas = []
     for g in sorted(individuo.genes, key=lambda g: (g.moto_id, g.viaje_id, g.orden)):
@@ -31,8 +25,6 @@ def individuo_a_tabla(individuo: Individuo, paquetes: List[Paquete]) -> List[Dic
 
 def detalle_rutas(individuo: Individuo, motos: List[Motocicleta],
                   paquetes: List[Paquete]) -> List[Dict]:
-    """Por cada moto (y viaje): resumen de la ruta y detalle de cada entrega
-    (orden, paquete, zona, distancia, hora de llegada, ventana y cumplimiento)."""
     rutas = simular_rutas(individuo, motos, paquetes)
     for ruta in rutas:
         ruta["litros"] = round(ruta["litros"], 3)

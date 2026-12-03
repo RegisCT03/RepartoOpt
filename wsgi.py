@@ -1,8 +1,3 @@
-"""
-wsgi.py
-Punto de entrada para servidores de producción (gunicorn, etc.)
-    gunicorn wsgi:app
-"""
 
 from application import create_app
 

@@ -1,7 +1,3 @@
-"""
-application.py
-Application factory de Flask para RepartoOpt.
-"""
 
 from flask import Flask
 from config import SECRET_KEY

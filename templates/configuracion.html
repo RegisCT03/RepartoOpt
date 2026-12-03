@@ -1,46 +1,110 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>RepartoOpt - Configuración</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-<div class="container py-5" style="max-width: 600px;">
-    <h1 class="mb-4">Configuración del Algoritmo Genético</h1>
-    {% if error %}
-    <div class="alert alert-danger">{{ error }}</div>
-    {% endif %}
-    <form method="POST" enctype="multipart/form-data">
-        <div class="mb-4 p-3 bg-white border rounded">
-            <label class="form-label fw-bold">Lista de paquetes (JSON)</label>
-            <input type="file" class="form-control" name="paquetes_json" accept=".json">
-            <div class="form-text">
-                Opcional. Si no subes archivo se usa la lista de ejemplo.
-                Cada paquete lleva: paquete_id, peso_kg, volumen_m3, urgencia, fragil, zona_entrega,
-                tipo, ventana_inicio y ventana_fin (HH:MM).
-                <a href="{{ url_for('main.descargar_ejemplo') }}">Descargar ejemplo</a>
+{% extends "base.html" %}
+{% set pagina = 'configurar' %}
+{% block title %}RepartoOpt · Configuración{% endblock %}
+
+{% block content %}
+<section class="encabezado">
+    <div>
+        <h1>Configurar el escenario</h1>
+        <p class="lead">Elige qué paquetes repartir y ajusta el algoritmo genético. Al ejecutar verás la mejor
+            asignación encontrada y las rutas de cada motocicleta.</p>
+    </div>
+</section>
+
+<form method="POST" enctype="multipart/form-data" class="form-config" id="form-config">
+    <section class="panel bloque">
+        <header class="bloque__cabecera">
+            <span class="paso__num">A</span>
+            <div>
+                <h2>Paquetes a repartir</h2>
+                <p class="ayuda">Opcional. Si no subes un archivo se usa la lista de ejemplo del día.</p>
+            </div>
+        </header>
+
+        {% if error %}
+        <div class="alerta alerta--error" role="alert">
+            <strong>No se pudo usar el archivo de paquetes.</strong>
+            <p>{{ error }}</p>
+            <p class="alerta__pista">Corrige el archivo y vuelve a seleccionarlo, o ejecuta sin archivo para usar la lista de ejemplo.</p>
+        </div>
+        {% endif %}
+
+        <label class="dropzone {{ 'dropzone--error' if error }}" for="paquetes_json" data-dropzone>
+            <input type="file" id="paquetes_json" name="paquetes_json" accept=".json,application/json"
+                   {% if error %}aria-invalid="true"{% endif %} aria-describedby="ayuda-json">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="dropzone__icono"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+            <span class="dropzone__texto" data-dropzone-texto>Arrastra un archivo .json o haz clic para elegirlo</span>
+            <span class="dropzone__archivo" data-dropzone-archivo hidden></span>
+        </label>
+        <div class="dropzone__acciones">
+            <button type="button" class="btn btn--texto" data-dropzone-quitar hidden>Quitar archivo</button>
+            <a class="btn btn--secundario" href="{{ url_for('main.descargar_ejemplo') }}">Descargar ejemplo (.json)</a>
+        </div>
+
+        <details class="formato" id="ayuda-json">
+            <summary>Formato esperado del archivo</summary>
+            <p>Una lista JSON en la que cada paquete tiene estos campos:</p>
+            <ul class="campos">
+                <li><code>paquete_id</code> número único</li>
+                <li><code>peso_kg</code> mayor que 0</li>
+                <li><code>volumen_m3</code> mayor que 0</li>
+                <li><code>urgencia</code> alta, media o baja</li>
+                <li><code>fragil</code> true o false</li>
+                <li><code>zona_entrega</code> zona existente</li>
+                <li><code>tipo</code> texto libre</li>
+                <li><code>ventana_inicio</code> HH:MM</li>
+                <li><code>ventana_fin</code> HH:MM</li>
+            </ul>
+        </details>
+    </section>
+
+    <section class="panel bloque">
+        <header class="bloque__cabecera">
+            <span class="paso__num">B</span>
+            <div>
+                <h2>Parámetros del algoritmo genético</h2>
+                <p class="ayuda">Más población y generaciones exploran mejor, pero tardan más en ejecutarse.</p>
+            </div>
+        </header>
+
+        <div class="campos-rejilla">
+            <div class="campo">
+                <label for="tam_poblacion">Tamaño de población</label>
+                <input type="number" id="tam_poblacion" name="tam_poblacion" value="{{ config.tam_poblacion }}"
+                       min="2" step="1" required inputmode="numeric">
+                <p class="campo__ayuda">Soluciones evaluadas en cada generación. Por defecto: {{ config.tam_poblacion }}.</p>
+            </div>
+            <div class="campo">
+                <label for="generaciones">Número de generaciones</label>
+                <input type="number" id="generaciones" name="generaciones" value="{{ config.generaciones }}"
+                       min="1" step="1" required inputmode="numeric">
+                <p class="campo__ayuda">Iteraciones de selección, cruza y mutación. Por defecto: {{ config.generaciones }}.</p>
+            </div>
+            <div class="campo">
+                <label for="prob_cruza">Probabilidad de cruza</label>
+                <input type="number" id="prob_cruza" name="prob_cruza" value="{{ config.prob_cruza }}"
+                       min="0" max="1" step="0.01" required inputmode="decimal">
+                <p class="campo__ayuda">Entre 0 y 1. Frecuencia con que dos padres combinan sus genes. Por defecto: {{ config.prob_cruza }}.</p>
+            </div>
+            <div class="campo">
+                <label for="prob_mutacion">Probabilidad de mutación</label>
+                <input type="number" id="prob_mutacion" name="prob_mutacion" value="{{ config.prob_mutacion }}"
+                       min="0" max="1" step="0.01" required inputmode="decimal">
+                <p class="campo__ayuda">Entre 0 y 1. Cambios aleatorios para mantener diversidad. Por defecto: {{ config.prob_mutacion }}.</p>
             </div>
         </div>
-        <div class="mb-3">
-            <label class="form-label">Tamaño de población</label>
-            <input type="number" class="form-control" name="tam_poblacion" value="{{ config.tam_poblacion }}">
+    </section>
+
+    <div class="barra-acciones">
+        <a href="{{ url_for('main.index') }}" class="btn btn--texto">Volver a los datos</a>
+        <div class="barra-acciones__derecha">
+            <button type="reset" class="btn btn--secundario">Restablecer valores</button>
+            <button type="submit" class="btn btn--primario" data-enviar>
+                <span class="spinner" aria-hidden="true"></span>
+                <span data-enviar-texto>Ejecutar optimización</span>
+            </button>
         </div>
-        <div class="mb-3">
-            <label class="form-label">Número de generaciones</label>
-            <input type="number" class="form-control" name="generaciones" value="{{ config.generaciones }}">
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Probabilidad de cruza</label>
-            <input type="number" step="0.01" class="form-control" name="prob_cruza" value="{{ config.prob_cruza }}">
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Probabilidad de mutación</label>
-            <input type="number" step="0.01" class="form-control" name="prob_mutacion" value="{{ config.prob_mutacion }}">
-        </div>
-        <button type="submit" class="btn btn-success">Ejecutar</button>
-        <a href="{{ url_for('main.index') }}" class="btn btn-link">Volver</a>
-    </form>
-</div>
-</body>
-</html>
+    </div>
+    <p class="estado-envio" data-estado role="status" aria-live="polite"></p>
+</form>
+{% endblock %}

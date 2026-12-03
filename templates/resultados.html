@@ -1,78 +1,197 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>RepartoOpt - Resultados</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-<div class="container py-5">
-    <h1 class="mb-3">Resultados — {{ resultado.escenario }}</h1>
-    <a href="{{ url_for('main.index') }}" class="btn btn-link mb-3">&larr; Volver</a>
+{% extends "base.html" %}
+{% set pagina = 'resultados' %}
+{% block title %}RepartoOpt · Resultados {{ resultado.escenario }}{% endblock %}
 
-    <div class="row mb-4">
-        <div class="col-md-6"><img src="{{ '/' + resultado.graficas.aptitud }}" class="img-fluid border bg-white p-2"></div>
-        <div class="col-md-6"><img src="{{ '/' + resultado.graficas.balance }}" class="img-fluid border bg-white p-2"></div>
-    </div>
-    <div class="mb-4">
-        <img src="{{ '/' + resultado.graficas.variables }}" class="img-fluid border bg-white p-2">
-    </div>
+{% macro metricas(v, aptitud) -%}
+<dl class="metricas">
+    <div class="metrica metrica--clave"><dt>Aptitud</dt><dd>{{ aptitud }}</dd></div>
+    <div class="metrica"><dt>Aprovechamiento</dt><dd>{{ v.Aprovechamiento }}<small>%</small></dd></div>
+    <div class="metrica"><dt>Urgencias a tiempo</dt><dd>{{ v.Urgencias }}<small>%</small></dd></div>
+    <div class="metrica"><dt>Combustible</dt><dd>{{ v.Combustible }}<small> L</small></dd></div>
+    <div class="metrica"><dt>Balance de carga</dt><dd>{{ v.Balance }}<small>%</small></dd></div>
+    <div class="metrica {{ 'metrica--alerta' if v.Violaciones|float > 0 }}"><dt>Violaciones de fragilidad</dt><dd>{{ v.Violaciones|int }}</dd></div>
+</dl>
+{%- endmacro %}
 
-    <h3>Mejores 3 individuos</h3>
-    {% for ind in resultado.mejores_3 %}
-    <div class="card mb-4">
-        <div class="card-header">
-            <strong>Individuo #{{ loop.index }}</strong> — Aptitud: {{ ind.aptitud }}
-            | Aprovechamiento: {{ ind.variables.Aprovechamiento }}%
-            | Urgencias: {{ ind.variables.Urgencias }}%
-            | Combustible: {{ ind.variables.Combustible }} L
-            | Balance: {{ ind.variables.Balance }}%
-            | Violaciones de fragilidad: {{ ind.variables.Violaciones }}
-        </div>
-        <div class="card-body p-0">
-            <table class="table table-sm mb-0">
-                <thead>
-                <tr><th>Paquete</th><th>Moto</th><th>Viaje</th><th>Orden</th><th>Posición</th><th>Zona</th><th>Peso</th><th>Urgencia</th></tr>
-                </thead>
-                <tbody>
-                {% for fila in ind.tabla %}
-                <tr>
-                    <td>{{ fila.paquete_id }}</td><td>{{ fila.moto_id }}</td><td>{{ fila.viaje_id }}</td>
-                    <td>{{ fila.orden_entrega }}</td><td>{{ fila.posicion }}</td><td>{{ fila.zona_entrega }}</td>
-                    <td>{{ fila.peso_kg }}</td><td>{{ fila.urgencia }}</td>
-                </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <div class="card-body border-top">
-            <h6 class="mb-3">Detalle de entregas por moto</h6>
-            {% for ruta in ind.rutas %}
-            <div class="mb-3">
-                <div class="small mb-1">
-                    <strong>{{ ruta.moto_id }} — viaje {{ ruta.viaje_id }}</strong>
-                    | salida {{ ruta.salida }} · regreso {{ ruta.regreso }}
-                    | {{ ruta.distancia_km }} km · {{ ruta.litros }} L
-                    | carga {{ ruta.carga_peso_pct }}% peso, {{ ruta.carga_volumen_pct }}% volumen
-                    | {{ ruta.entregas_a_tiempo }}/{{ ruta.paradas|length }} a tiempo
+{% block content %}
+<section class="encabezado">
+    <div>
+        <h1>Resultados del escenario <span class="escenario">{{ resultado.escenario }}</span></h1>
+        <p class="lead">Las tres mejores soluciones encontradas por el algoritmo genético, ordenadas por aptitud.</p>
+    </div>
+    <div class="encabezado__acciones no-imprimir">
+        <a href="{{ url_for('main.configurar') }}" class="btn btn--secundario">Nueva configuración</a>
+        <button type="button" class="btn btn--secundario" data-imprimir>Imprimir / PDF</button>
+    </div>
+</section>
+
+{% if resultado.mejores_3 %}
+{% set mejor = resultado.mejores_3[0] %}
+{% set tot = namespace(paradas=0, a_tiempo=0, km=0) %}
+{% for r in mejor.rutas %}
+    {% set tot.paradas = tot.paradas + r.paradas|length %}
+    {% set tot.a_tiempo = tot.a_tiempo + r.entregas_a_tiempo %}
+    {% set tot.km = tot.km + r.distancia_km %}
+{% endfor %}
+
+<section class="panel destacado" aria-labelledby="t-mejor">
+    <header class="panel__cabecera">
+        <h2 id="t-mejor">Mejor solución</h2>
+        <p class="panel__nota">{{ mejor.rutas|length }} viajes, {{ '%.2f'|format(tot.km) }} km recorridos,
+            {{ tot.a_tiempo }} de {{ tot.paradas }} entregas dentro de su ventana.</p>
+    </header>
+    {{ metricas(mejor.variables, mejor.aptitud) }}
+</section>
+{% endif %}
+
+<section class="graficas" aria-label="Gráficas">
+    <figure class="panel figura">
+        <img src="{{ ('/' + resultado.graficas.aptitud)|replace('\\', '/') }}" alt="Evolución de la aptitud por generación" loading="lazy">
+        <figcaption>Evolución de la aptitud por generación</figcaption>
+    </figure>
+    <figure class="panel figura">
+        <img src="{{ ('/' + resultado.graficas.balance)|replace('\\', '/') }}" alt="Balance de carga de la mejor solución" loading="lazy">
+        <figcaption>Balance de carga de la mejor solución</figcaption>
+    </figure>
+    <figure class="panel figura figura--ancha">
+        <img src="{{ ('/' + resultado.graficas.variables)|replace('\\', '/') }}" alt="Evolución de las variables objetivo" loading="lazy">
+        <figcaption>Evolución de las variables objetivo</figcaption>
+    </figure>
+</section>
+
+{% if resultado.mejores_3|length > 1 %}
+<section class="panel" aria-labelledby="t-comparativa">
+    <header class="panel__cabecera"><h2 id="t-comparativa">Comparativa de las mejores soluciones</h2></header>
+    <div class="tabla-scroll">
+        <table class="tabla tabla--comparativa">
+            <thead>
+            <tr><th>Solución</th><th class="num">Aptitud</th><th class="num">Aprovechamiento</th><th class="num">Urgencias</th>
+                <th class="num">Combustible</th><th class="num">Balance</th><th class="num">Violaciones</th></tr>
+            </thead>
+            <tbody>
+            {% for ind in resultado.mejores_3 %}
+            <tr>
+                <td><a href="#individuo-{{ loop.index }}">Individuo #{{ loop.index }}</a></td>
+                <td class="num"><strong>{{ ind.aptitud }}</strong></td>
+                <td class="num">{{ ind.variables.Aprovechamiento }}%</td>
+                <td class="num">{{ ind.variables.Urgencias }}%</td>
+                <td class="num">{{ ind.variables.Combustible }} L</td>
+                <td class="num">{{ ind.variables.Balance }}%</td>
+                <td class="num">{{ ind.variables.Violaciones|int }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<h2 class="titulo-seccion">Detalle de entregas por solución</h2>
+
+{% for ind in resultado.mejores_3 %}
+<details class="individuo" id="individuo-{{ loop.index }}" {% if loop.first %}open{% endif %}>
+    <summary class="individuo__resumen">
+        <span class="individuo__rango">#{{ loop.index }}</span>
+        <span class="individuo__titulo">Individuo #{{ loop.index }}</span>
+        <span class="individuo__dato">Aptitud <strong>{{ ind.aptitud }}</strong></span>
+        <span class="individuo__dato">{{ ind.rutas|length }} viajes</span>
+        <span class="individuo__chevron" aria-hidden="true"></span>
+    </summary>
+
+    <div class="individuo__cuerpo">
+        {{ metricas(ind.variables, ind.aptitud) }}
+
+        {% for moto_id, rutas_moto in ind.rutas|groupby('moto_id') %}
+        <section class="moto">
+            <h3 class="moto__titulo"><span class="moto-id">{{ moto_id }}</span>
+                <span class="moto__sub">{{ rutas_moto|length }} {{ 'viaje' if rutas_moto|length == 1 else 'viajes' }}</span></h3>
+
+            {% for ruta in rutas_moto %}
+            {% set tarde = ruta.paradas|length - ruta.entregas_a_tiempo %}
+            <article class="ruta">
+                <header class="ruta__cabecera">
+                    <h4>Viaje {{ ruta.viaje_id }}</h4>
+                    <span class="ruta__horario">{{ ruta.salida }}–{{ ruta.regreso }}</span>
+                    <span class="estado {{ 'estado--ok' if tarde == 0 else 'estado--mal' }}">
+                        {{ ruta.entregas_a_tiempo }}/{{ ruta.paradas|length }} a tiempo
+                    </span>
+                </header>
+
+                <dl class="ruta__datos">
+                    <div><dt>Distancia</dt><dd>{{ ruta.distancia_km }} km</dd></div>
+                    <div><dt>Combustible</dt><dd>{{ ruta.litros }} L</dd></div>
+                    <div class="ruta__carga">
+                        <dt>Carga por peso</dt>
+                        <dd><span class="medidor medidor--mini"><span style="width: {{ [ruta.carga_peso_pct, 100]|min }}%"></span></span>{{ ruta.carga_peso_pct }}%</dd>
+                    </div>
+                    <div class="ruta__carga">
+                        <dt>Carga por volumen</dt>
+                        <dd><span class="medidor medidor--mini"><span style="width: {{ [ruta.carga_volumen_pct, 100]|min }}%"></span></span>{{ ruta.carga_volumen_pct }}%</dd>
+                    </div>
+                </dl>
+
+                <div class="linea-ruta" role="img"
+                     aria-label="Recorrido: base{% for s in ruta.paradas %}, {{ s.zona }} a las {{ s.llegada }}{% endfor %}, regreso a base a las {{ ruta.regreso }}">
+                    <ol>
+                        <li class="parada parada--base"><span class="parada__punto"></span><span class="parada__zona">Base</span><span class="parada__hora">{{ ruta.salida }}</span></li>
+                        {% for s in ruta.paradas %}
+                        <li class="parada {{ '' if s.cumple else 'parada--tarde' }}">
+                            <span class="parada__punto">{{ s.orden }}</span>
+                            <span class="parada__zona">{{ s.zona }}</span>
+                            <span class="parada__hora">{{ s.llegada }}</span>
+                        </li>
+                        {% endfor %}
+                        <li class="parada parada--base"><span class="parada__punto"></span><span class="parada__zona">Base</span><span class="parada__hora">{{ ruta.regreso }}</span></li>
+                    </ol>
                 </div>
-                <table class="table table-sm table-bordered mb-0">
-                    <thead><tr><th>#</th><th>Paquete</th><th>Tipo</th><th>Zona</th><th>Dist. (km)</th><th>Llegada</th><th>Ventana</th><th>Urgencia</th><th>Posición</th><th>A tiempo</th></tr></thead>
+
+                <div class="tabla-scroll">
+                    <table class="tabla tabla--paradas">
+                        <thead><tr><th class="num">#</th><th>Paquete</th><th>Tipo</th><th>Zona</th><th class="num">Dist. (km)</th><th>Llegada</th><th>Ventana</th><th>Urgencia</th><th>Posición</th><th>A tiempo</th></tr></thead>
+                        <tbody>
+                        {% for s in ruta.paradas %}
+                        <tr class="{{ '' if s.cumple else 'fila--tarde' }}">
+                            <td class="num">{{ s.orden }}</td>
+                            <td>{{ s.paquete_id }}{% if s.fragil %} <span class="fragil">Frágil</span>{% endif %}</td>
+                            <td>{{ s.tipo }}</td>
+                            <td>{{ s.zona }}</td>
+                            <td class="num">{{ s.dist_anterior_km }}</td>
+                            <td class="nowrap">{{ s.llegada }}</td>
+                            <td class="nowrap">{{ s.ventana }}</td>
+                            <td><span class="pill pill--{{ s.urgencia }}">{{ s.urgencia }}</span></td>
+                            <td class="nowrap">{{ s.posicion }}</td>
+                            <td>{% if s.cumple %}<span class="estado estado--ok">Sí</span>{% else %}<span class="estado estado--mal">No</span>{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+        {% endfor %}
+
+        <details class="asignacion">
+            <summary>Tabla de asignación completa ({{ ind.tabla|length }} paquetes)</summary>
+            <div class="tabla-scroll">
+                <table class="tabla">
+                    <thead>
+                    <tr><th>Paquete</th><th>Moto</th><th class="num">Viaje</th><th class="num">Orden</th><th>Posición</th><th>Zona</th><th class="num">Peso (kg)</th><th>Urgencia</th></tr>
+                    </thead>
                     <tbody>
-                    {% for s in ruta.paradas %}
-                    <tr class="{{ '' if s.cumple else 'table-danger' }}">
-                        <td>{{ s.orden }}</td><td>{{ s.paquete_id }}</td><td>{{ s.tipo }}</td><td>{{ s.zona }}</td>
-                        <td>{{ s.dist_anterior_km }}</td><td>{{ s.llegada }}</td><td>{{ s.ventana }}</td>
-                        <td>{{ s.urgencia }}</td><td>{{ s.posicion }}</td><td>{{ 'Sí' if s.cumple else 'No' }}</td>
+                    {% for fila in ind.tabla %}
+                    <tr>
+                        <td>{{ fila.paquete_id }}</td><td>{{ fila.moto_id }}</td><td class="num">{{ fila.viaje_id }}</td>
+                        <td class="num">{{ fila.orden_entrega if fila.orden_entrega is integer else '%.3f'|format(fila.orden_entrega) }}</td>
+                        <td class="nowrap">{{ fila.posicion }}</td><td>{{ fila.zona_entrega }}</td>
+                        <td class="num">{{ fila.peso_kg }}</td><td><span class="pill pill--{{ fila.urgencia }}">{{ fila.urgencia }}</span></td>
                     </tr>
                     {% endfor %}
                     </tbody>
                 </table>
             </div>
-            {% endfor %}
-        </div>
+        </details>
     </div>
-    {% endfor %}
-</div>
-</body>
-</html>
+</details>
+{% endfor %}
+{% endblock %}

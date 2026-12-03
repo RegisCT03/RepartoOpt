@@ -1,8 +1,3 @@
-"""
-utils.py
-Funciones auxiliares: cálculo de rutas/distancias y generación de gráficas
-de resultados (evolución de aptitud, evolución de variables, balance de carga).
-"""
 
 import os
 from typing import List, Dict
@@ -18,8 +13,6 @@ POSICIONES = ["frontal-baja", "frontal-alta", "trasera-baja", "trasera-alta"]
 
 
 def ordenar_por_vecino_mas_cercano(paquetes_zona: List[str], distancias: Dict) -> List[str]:
-    """Genera un orden de entrega aproximado (heurística de vecino más cercano) a
-    partir de BASE, usado para reparar/asignar el campo 'orden' de cada gen."""
     restantes = paquetes_zona[:]
     actual = "BASE"
     ruta = []
@@ -32,7 +25,6 @@ def ordenar_por_vecino_mas_cercano(paquetes_zona: List[str], distancias: Dict) -
 
 
 def distancia_ruta(zonas_en_orden: List[str], distancias: Dict) -> float:
-    """Distancia total BASE -> z1 -> z2 -> ... -> zn -> BASE."""
     if not zonas_en_orden:
         return 0.0
     total = 0.0
@@ -45,7 +37,6 @@ def distancia_ruta(zonas_en_orden: List[str], distancias: Dict) -> float:
 
 
 def graficar_evolucion_variables(historial: Dict[str, List[float]], out_path: str):
-    """historial = {'Aprovechamiento': [...], 'Urgencias': [...], 'Combustible': [...], 'Balance': [...]}"""
     n = len(historial)
     fig, axes = plt.subplots(1, n, figsize=(5 * n, 4))
     if n == 1:
@@ -79,7 +70,6 @@ def graficar_evolucion_aptitud(mejores: List[float], peores: List[float],
 
 def graficar_balance_carga(individuo: Individuo, motos: List[Motocicleta],
                             paquetes: List[Paquete], out_path: str):
-    """Gráfica de barras: peso total por zona del compartimento, por cada moto/viaje usado."""
     paquetes_por_id = {p.paquete_id: p for p in paquetes}
     combos = sorted({(g.moto_id, g.viaje_id) for g in individuo.genes})
 
