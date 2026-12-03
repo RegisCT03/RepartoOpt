@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>RepartoOpt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <h1 class="mb-3">RepartoOpt</h1>
+    <p class="text-muted">Sistema inteligente para la distribución óptima de paquetes en vehículos de reparto urbano.</p>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <h4>Motocicletas disponibles</h4>
+            <table class="table table-sm table-bordered bg-white">
+                <thead><tr><th>ID</th><th>Cap. Peso (kg)</th><th>Cap. Volumen (m³)</th><th>Viajes/día</th></tr></thead>
+                <tbody>
+                {% for m in motos %}
+                    <tr><td>{{ m.moto_id }}</td><td>{{ m.capacidad_peso_kg }}</td><td>{{ m.capacidad_volumen_m3 }}</td><td>{{ m.viajes_max_por_dia }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="col-md-6">
+            <h4>Paquetes del día ({{ paquetes|length }})</h4>
+            <table class="table table-sm table-bordered bg-white">
+                <thead><tr><th>ID</th><th>Tipo</th><th>Peso</th><th>Zona</th><th>Urgencia</th><th>Ventana</th></tr></thead>
+                <tbody>
+                {% for p in paquetes %}
+                    <tr><td>{{ p.paquete_id }}</td><td>{{ p.tipo }}</td><td>{{ p.peso_kg }}</td><td>{{ p.zona_entrega }}</td><td>{{ p.urgencia }}</td><td>{{ p.ventana_inicio }}-{{ p.ventana_fin }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a href="{{ url_for('main.configurar') }}" class="btn btn-primary mt-3">Configurar y ejecutar el AG</a>
+</div>
+</body>
+</html>

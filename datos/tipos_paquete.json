@@ -1,0 +1,9 @@
+[
+  {"tipo": "Documentos y sobres", "peso_min_kg": 0.1, "peso_max_kg": 1.0, "volumen_min_m3": 0.001, "volumen_max_m3": 0.005, "fragil": false, "urgencia_habitual": "alta", "posicion_recomendada": "cualquiera"},
+  {"tipo": "Medicamentos", "peso_min_kg": 0.2, "peso_max_kg": 2.0, "volumen_min_m3": 0.002, "volumen_max_m3": 0.01, "fragil": true, "urgencia_habitual": "alta", "posicion_recomendada": "alta"},
+  {"tipo": "Electrónicos", "peso_min_kg": 1.0, "peso_max_kg": 6.0, "volumen_min_m3": 0.01, "volumen_max_m3": 0.04, "fragil": true, "urgencia_habitual": "alta", "posicion_recomendada": "alta"},
+  {"tipo": "Ropa y calzado", "peso_min_kg": 1.0, "peso_max_kg": 5.0, "volumen_min_m3": 0.01, "volumen_max_m3": 0.05, "fragil": false, "urgencia_habitual": "media", "posicion_recomendada": "cualquiera"},
+  {"tipo": "Cristalería y cerámica", "peso_min_kg": 2.0, "peso_max_kg": 8.0, "volumen_min_m3": 0.02, "volumen_max_m3": 0.06, "fragil": true, "urgencia_habitual": "media", "posicion_recomendada": "alta"},
+  {"tipo": "Alimentos no perecederos", "peso_min_kg": 3.0, "peso_max_kg": 12.0, "volumen_min_m3": 0.02, "volumen_max_m3": 0.08, "fragil": false, "urgencia_habitual": "baja", "posicion_recomendada": "baja"},
+  {"tipo": "Electrodomésticos pequeños", "peso_min_kg": 8.0, "peso_max_kg": 15.0, "volumen_min_m3": 0.06, "volumen_max_m3": 0.11, "fragil": false, "urgencia_habitual": "baja", "posicion_recomendada": "baja"}
+]

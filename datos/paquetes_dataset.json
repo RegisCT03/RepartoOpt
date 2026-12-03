@@ -1,0 +1,167 @@
+[
+  {
+    "paquete_id": 1,
+    "peso_kg": 3.5,
+    "volumen_m3": 0.02,
+    "urgencia": "alta",
+    "fragil": true,
+    "zona_entrega": "Z1",
+    "tipo": "Electrónicos",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "08:30"
+  },
+  {
+    "paquete_id": 2,
+    "peso_kg": 8.0,
+    "volumen_m3": 0.05,
+    "urgencia": "media",
+    "fragil": false,
+    "zona_entrega": "Z2",
+    "tipo": "Alimentos no perecederos",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "12:00"
+  },
+  {
+    "paquete_id": 3,
+    "peso_kg": 1.2,
+    "volumen_m3": 0.01,
+    "urgencia": "alta",
+    "fragil": true,
+    "zona_entrega": "Z3",
+    "tipo": "Medicamentos",
+    "ventana_inicio": "08:10",
+    "ventana_fin": "08:40"
+  },
+  {
+    "paquete_id": 4,
+    "peso_kg": 12.0,
+    "volumen_m3": 0.09,
+    "urgencia": "baja",
+    "fragil": false,
+    "zona_entrega": "Z4",
+    "tipo": "Electrodomésticos pequeños",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "17:00"
+  },
+  {
+    "paquete_id": 5,
+    "peso_kg": 5.5,
+    "volumen_m3": 0.03,
+    "urgencia": "media",
+    "fragil": false,
+    "zona_entrega": "Z1",
+    "tipo": "Alimentos no perecederos",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "12:00"
+  },
+  {
+    "paquete_id": 6,
+    "peso_kg": 2.0,
+    "volumen_m3": 0.015,
+    "urgencia": "alta",
+    "fragil": true,
+    "zona_entrega": "Z5",
+    "tipo": "Electrónicos",
+    "ventana_inicio": "08:15",
+    "ventana_fin": "08:45"
+  },
+  {
+    "paquete_id": 7,
+    "peso_kg": 9.3,
+    "volumen_m3": 0.06,
+    "urgencia": "baja",
+    "fragil": false,
+    "zona_entrega": "Z2",
+    "tipo": "Alimentos no perecederos",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "17:00"
+  },
+  {
+    "paquete_id": 8,
+    "peso_kg": 4.1,
+    "volumen_m3": 0.025,
+    "urgencia": "media",
+    "fragil": true,
+    "zona_entrega": "Z3",
+    "tipo": "Electrónicos",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "12:00"
+  },
+  {
+    "paquete_id": 9,
+    "peso_kg": 15.0,
+    "volumen_m3": 0.11,
+    "urgencia": "baja",
+    "fragil": false,
+    "zona_entrega": "Z4",
+    "tipo": "Electrodomésticos pequeños",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "17:00"
+  },
+  {
+    "paquete_id": 10,
+    "peso_kg": 3.0,
+    "volumen_m3": 0.02,
+    "urgencia": "alta",
+    "fragil": false,
+    "zona_entrega": "Z5",
+    "tipo": "Ropa y calzado",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "08:45"
+  },
+  {
+    "paquete_id": 11,
+    "peso_kg": 6.8,
+    "volumen_m3": 0.04,
+    "urgencia": "media",
+    "fragil": false,
+    "zona_entrega": "Z1",
+    "tipo": "Alimentos no perecederos",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "12:00"
+  },
+  {
+    "paquete_id": 12,
+    "peso_kg": 1.5,
+    "volumen_m3": 0.01,
+    "urgencia": "alta",
+    "fragil": true,
+    "zona_entrega": "Z2",
+    "tipo": "Medicamentos",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "08:30"
+  },
+  {
+    "paquete_id": 13,
+    "peso_kg": 10.2,
+    "volumen_m3": 0.08,
+    "urgencia": "baja",
+    "fragil": false,
+    "zona_entrega": "Z3",
+    "tipo": "Alimentos no perecederos",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "17:00"
+  },
+  {
+    "paquete_id": 14,
+    "peso_kg": 4.7,
+    "volumen_m3": 0.03,
+    "urgencia": "media",
+    "fragil": true,
+    "zona_entrega": "Z4",
+    "tipo": "Electrónicos",
+    "ventana_inicio": "08:00",
+    "ventana_fin": "12:00"
+  },
+  {
+    "paquete_id": 15,
+    "peso_kg": 2.9,
+    "volumen_m3": 0.02,
+    "urgencia": "alta",
+    "fragil": false,
+    "zona_entrega": "Z5",
+    "tipo": "Ropa y calzado",
+    "ventana_inicio": "08:20",
+    "ventana_fin": "09:00"
+  }
+]

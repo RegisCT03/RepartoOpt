@@ -1,0 +1,23 @@
+[
+  {
+    "moto_id": "M01",
+    "capacidad_peso_kg": 40.0,
+    "capacidad_volumen_m3": 0.35,
+    "consumo_km_por_litro": 35,
+    "viajes_max_por_dia": 2
+  },
+  {
+    "moto_id": "M02",
+    "capacidad_peso_kg": 30.0,
+    "capacidad_volumen_m3": 0.25,
+    "consumo_km_por_litro": 40,
+    "viajes_max_por_dia": 2
+  },
+  {
+    "moto_id": "M03",
+    "capacidad_peso_kg": 50.0,
+    "capacidad_volumen_m3": 0.45,
+    "consumo_km_por_litro": 30,
+    "viajes_max_por_dia": 3
+  }
+]

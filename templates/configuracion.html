@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>RepartoOpt - Configuración</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5" style="max-width: 600px;">
+    <h1 class="mb-4">Configuración del Algoritmo Genético</h1>
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+    <form method="POST" enctype="multipart/form-data">
+        <div class="mb-4 p-3 bg-white border rounded">
+            <label class="form-label fw-bold">Lista de paquetes (JSON)</label>
+            <input type="file" class="form-control" name="paquetes_json" accept=".json">
+            <div class="form-text">
+                Opcional. Si no subes archivo se usa la lista de ejemplo.
+                Cada paquete lleva: paquete_id, peso_kg, volumen_m3, urgencia, fragil, zona_entrega,
+                tipo, ventana_inicio y ventana_fin (HH:MM).
+                <a href="{{ url_for('main.descargar_ejemplo') }}">Descargar ejemplo</a>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Tamaño de población</label>
+            <input type="number" class="form-control" name="tam_poblacion" value="{{ config.tam_poblacion }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Número de generaciones</label>
+            <input type="number" class="form-control" name="generaciones" value="{{ config.generaciones }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Probabilidad de cruza</label>
+            <input type="number" step="0.01" class="form-control" name="prob_cruza" value="{{ config.prob_cruza }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Probabilidad de mutación</label>
+            <input type="number" step="0.01" class="form-control" name="prob_mutacion" value="{{ config.prob_mutacion }}">
+        </div>
+        <button type="submit" class="btn btn-success">Ejecutar</button>
+        <a href="{{ url_for('main.index') }}" class="btn btn-link">Volver</a>
+    </form>
+</div>
+</body>
+</html>

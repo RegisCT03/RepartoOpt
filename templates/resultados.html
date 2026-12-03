@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>RepartoOpt - Resultados</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <h1 class="mb-3">Resultados — {{ resultado.escenario }}</h1>
+    <a href="{{ url_for('main.index') }}" class="btn btn-link mb-3">&larr; Volver</a>
+
+    <div class="row mb-4">
+        <div class="col-md-6"><img src="{{ '/' + resultado.graficas.aptitud }}" class="img-fluid border bg-white p-2"></div>
+        <div class="col-md-6"><img src="{{ '/' + resultado.graficas.balance }}" class="img-fluid border bg-white p-2"></div>
+    </div>
+    <div class="mb-4">
+        <img src="{{ '/' + resultado.graficas.variables }}" class="img-fluid border bg-white p-2">
+    </div>
+
+    <h3>Mejores 3 individuos</h3>
+    {% for ind in resultado.mejores_3 %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Individuo #{{ loop.index }}</strong> — Aptitud: {{ ind.aptitud }}
+            | Aprovechamiento: {{ ind.variables.Aprovechamiento }}%
+            | Urgencias: {{ ind.variables.Urgencias }}%
+            | Combustible: {{ ind.variables.Combustible }} L
+            | Balance: {{ ind.variables.Balance }}%
+            | Violaciones de fragilidad: {{ ind.variables.Violaciones }}
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead>
+                <tr><th>Paquete</th><th>Moto</th><th>Viaje</th><th>Orden</th><th>Posición</th><th>Zona</th><th>Peso</th><th>Urgencia</th></tr>
+                </thead>
+                <tbody>
+                {% for fila in ind.tabla %}
+                <tr>
+                    <td>{{ fila.paquete_id }}</td><td>{{ fila.moto_id }}</td><td>{{ fila.viaje_id }}</td>
+                    <td>{{ fila.orden_entrega }}</td><td>{{ fila.posicion }}</td><td>{{ fila.zona_entrega }}</td>
+                    <td>{{ fila.peso_kg }}</td><td>{{ fila.urgencia }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body border-top">
+            <h6 class="mb-3">Detalle de entregas por moto</h6>
+            {% for ruta in ind.rutas %}
+            <div class="mb-3">
+                <div class="small mb-1">
+                    <strong>{{ ruta.moto_id }} — viaje {{ ruta.viaje_id }}</strong>
+                    | salida {{ ruta.salida }} · regreso {{ ruta.regreso }}
+                    | {{ ruta.distancia_km }} km · {{ ruta.litros }} L
+                    | carga {{ ruta.carga_peso_pct }}% peso, {{ ruta.carga_volumen_pct }}% volumen
+                    | {{ ruta.entregas_a_tiempo }}/{{ ruta.paradas|length }} a tiempo
+                </div>
+                <table class="table table-sm table-bordered mb-0">
+                    <thead><tr><th>#</th><th>Paquete</th><th>Tipo</th><th>Zona</th><th>Dist. (km)</th><th>Llegada</th><th>Ventana</th><th>Urgencia</th><th>Posición</th><th>A tiempo</th></tr></thead>
+                    <tbody>
+                    {% for s in ruta.paradas %}
+                    <tr class="{{ '' if s.cumple else 'table-danger' }}">
+                        <td>{{ s.orden }}</td><td>{{ s.paquete_id }}</td><td>{{ s.tipo }}</td><td>{{ s.zona }}</td>
+                        <td>{{ s.dist_anterior_km }}</td><td>{{ s.llegada }}</td><td>{{ s.ventana }}</td>
+                        <td>{{ s.urgencia }}</td><td>{{ s.posicion }}</td><td>{{ 'Sí' if s.cumple else 'No' }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+</body>
+</html>
