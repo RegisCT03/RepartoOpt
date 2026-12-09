@@ -1,4 +1,3 @@
-
 import os
 from typing import List, Dict
 
@@ -73,26 +72,45 @@ def graficar_balance_carga(individuo: Individuo, motos: List[Motocicleta],
     paquetes_por_id = {p.paquete_id: p for p in paquetes}
     combos = sorted({(g.moto_id, g.viaje_id) for g in individuo.genes})
 
-    fig, ax = plt.subplots(figsize=(max(6, 2.2 * len(combos)), 4.5))
-    ancho = 0.8 / max(len(POSICIONES), 1)
-    colores = ["#4299e1", "#63b3ed", "#f6ad55", "#ed8936"]
+    fig, ax = plt.subplots(figsize=(max(6.5, 2.3 * len(combos)), 4.8))
+    ancho = 0.34
+    x = list(range(len(combos)))
 
-    for idx_pos, pos in enumerate(POSICIONES):
-        valores = []
-        for (moto_id, viaje_id) in combos:
-            genes_grupo = [g for g in individuo.genes
-                           if g.moto_id == moto_id and g.viaje_id == viaje_id and g.posicion == pos]
-            peso = sum(paquetes_por_id[g.paquete_id].peso_kg for g in genes_grupo)
-            valores.append(peso)
-        posiciones_x = [i + idx_pos * ancho for i in range(len(combos))]
-        ax.bar(posiciones_x, valores, width=ancho, label=pos, color=colores[idx_pos % len(colores)])
+    def _pesos_pos(pos: str) -> List[float]:
+        return [
+            sum(paquetes_por_id[g.paquete_id].peso_kg for g in individuo.genes
+                if g.moto_id == m and g.viaje_id == v and g.posicion == pos)
+            for (m, v) in combos
+        ]
+
+    f_baja = _pesos_pos("frontal-baja")
+    f_alta = _pesos_pos("frontal-alta")
+    t_baja = _pesos_pos("trasera-baja")
+    t_alta = _pesos_pos("trasera-alta")
+
+    x_frontal = [i - ancho / 2 - 0.02 for i in x]
+    x_trasera = [i + ancho / 2 + 0.02 for i in x]
+
+    ax.bar(x_frontal, f_baja, width=ancho, label="Frontal-baja", color="#2b6cb0")
+    ax.bar(x_frontal, f_alta, width=ancho, bottom=f_baja, label="Frontal-alta", color="#63b3ed")
+    ax.bar(x_trasera, t_baja, width=ancho, label="Trasera-baja", color="#dd6b20")
+    ax.bar(x_trasera, t_alta, width=ancho, bottom=t_baja, label="Trasera-alta", color="#f6ad55")
+
+    for i in x:
+        tot_f = f_baja[i] + f_alta[i]
+        tot_t = t_baja[i] + t_alta[i]
+        ax.text(x_frontal[i], tot_f + 0.35, f"{tot_f:.1f} kg", ha="center", va="bottom", fontsize=8, fontweight="bold", color="#1a365d")
+        ax.text(x_trasera[i], tot_t + 0.35, f"{tot_t:.1f} kg", ha="center", va="bottom", fontsize=8, fontweight="bold", color="#7b341e")
 
     etiquetas = [f"{m}-V{v}" for (m, v) in combos]
-    ax.set_xticks([i + 1.5 * ancho for i in range(len(combos))])
+    ax.set_xticks(x)
     ax.set_xticklabels(etiquetas)
-    ax.set_ylabel("Peso (kg)")
-    ax.set_title("Balance de carga por moto/viaje (mejor individuo)")
-    ax.legend()
+    max_y = max([f_baja[i] + f_alta[i] for i in x] + [t_baja[i] + t_alta[i] for i in x] + [10])
+    ax.set_ylim(0, max_y * 1.18)
+    ax.set_ylabel("Peso total (kg)")
+    ax.set_title("Balance de carga Frontal vs. Trasera por moto/viaje")
+    ax.grid(axis="y", alpha=0.25)
+    ax.legend(ncol=2, loc="upper right", fontsize=8.5)
     fig.tight_layout()
     fig.savefig(out_path, dpi=120)
     plt.close(fig)

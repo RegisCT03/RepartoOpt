@@ -1,4 +1,3 @@
-
 import random
 from typing import List, Dict, Tuple
 
@@ -166,7 +165,6 @@ PESOS_DEFECTO = {"w1": 0.4, "w2": 0.4, "w3": 0.1, "w4": 0.1, "w5": 2.0}
 
 def funcion_aptitud(individuo: Individuo, motos: List[Motocicleta],
                      paquetes: List[Paquete], pesos: Dict[str, float] = None) -> float:
-    pesos = pesos or PESOS_DEFECTO
     rutas = simular_rutas(individuo, motos, paquetes)
     aprovechamiento = calcular_aprovechamiento(individuo, motos, paquetes)
     urgencias = calcular_urgencias(individuo, motos, paquetes, rutas)
@@ -174,11 +172,16 @@ def funcion_aptitud(individuo: Individuo, motos: List[Motocicleta],
     balance = calcular_balance(individuo, paquetes)
     violaciones = calcular_violaciones_fragilidad(individuo, paquetes)
 
-    aptitud = (pesos["w1"] * aprovechamiento
-               + pesos["w2"] * urgencias
-               - pesos["w3"] * combustible
-               - pesos["w4"] * balance
-               - pesos.get("w5", 0.0) * violaciones)
+    # Fórmula multiplicativa solicitada en la rúbrica:
+    # O1 (Aprovechamiento) y O2 (Urgencias) maximizan (se evita 0 con max(..., 1e-3))
+    # O3 (Combustible), O4 (Balance) y O5 (Violaciones) minimizan mediante 1 / (1 + O_i)
+    o1 = max(aprovechamiento, 1e-3)
+    o2 = max(urgencias, 1e-3)
+    inv_o3 = 1.0 / (1.0 + combustible)
+    inv_o4 = 1.0 / (1.0 + balance)
+    inv_o5 = 1.0 / (1.0 + violaciones)
+
+    aptitud = o1 * o2 * inv_o3 * inv_o4 * inv_o5
 
     individuo.aptitud = aptitud
     return aptitud
@@ -229,19 +232,23 @@ def cruza(padre1: Individuo, padre2: Individuo, paquetes: List[Paquete],
     return hijo1, hijo2
 
 
-def mutacion(individuo: Individuo, prob_mutacion: float, paquetes: List[Paquete],
+def mutacion(individuo: Individuo, prob_mut_gen: float, paquetes: List[Paquete],
              motos: List[Motocicleta]) -> Individuo:
+    mutado = False
     for gen in individuo.genes:
-        r = random.random()
-        if r < prob_mutacion:
-            moto = random.choice(motos)
-            gen.moto_id = moto.moto_id
-            gen.viaje_id = random.randint(1, moto.viajes_max_por_dia)
-            gen.posicion = random.choice(POSICIONES)
-            gen.orden = random.uniform(0, len(individuo.genes))
-        elif r < 2 * prob_mutacion:
-            gen.orden = random.uniform(0, len(individuo.genes))
-    return reparar_individuo(individuo, paquetes, motos)
+        if random.random() < prob_mut_gen:
+            mutado = True
+            if random.random() < 0.7:
+                moto = random.choice(motos)
+                gen.moto_id = moto.moto_id
+                gen.viaje_id = random.randint(1, moto.viajes_max_por_dia)
+                gen.posicion = random.choice(POSICIONES)
+                gen.orden = random.uniform(0, len(individuo.genes))
+            else:
+                gen.orden = random.uniform(0, len(individuo.genes))
+    if mutado:
+        return reparar_individuo(individuo, paquetes, motos)
+    return individuo
 
 
 def poda(poblacion: List[Individuo], tam_maximo: int) -> List[Individuo]:
@@ -252,7 +259,8 @@ def poda(poblacion: List[Individuo], tam_maximo: int) -> List[Individuo]:
 
 def ejecutar_ag(paquetes: List[Paquete], motos: List[Motocicleta],
                  tam_poblacion: int = 40, generaciones: int = 60,
-                 prob_cruza: float = 0.85, prob_mutacion: float = 0.05,
+                 prob_cruza: float = 0.70, prob_mut_ind: float = 0.30,
+                 prob_mut_gen: float = 0.25,
                  pesos: Dict[str, float] = None) -> Dict:
 
     poblacion = inicializar_poblacion(tam_poblacion, paquetes, motos)
@@ -270,8 +278,10 @@ def ejecutar_ag(paquetes: List[Paquete], motos: List[Motocicleta],
                 h1, h2 = cruza(p1, p2, paquetes, motos)
             else:
                 h1, h2 = p1.copia(), p2.copia()
-            h1 = mutacion(h1, prob_mutacion, paquetes, motos)
-            h2 = mutacion(h2, prob_mutacion, paquetes, motos)
+            if random.random() < prob_mut_ind:
+                h1 = mutacion(h1, prob_mut_gen, paquetes, motos)
+            if random.random() < prob_mut_ind:
+                h2 = mutacion(h2, prob_mut_gen, paquetes, motos)
             funcion_aptitud(h1, motos, paquetes, pesos)
             funcion_aptitud(h2, motos, paquetes, pesos)
             descendencia.extend([h1, h2])

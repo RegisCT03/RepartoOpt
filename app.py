@@ -76,7 +76,8 @@ def configurar():
             "tam_poblacion": int(request.form.get("tam_poblacion", AG_CONFIG_DEFECTO["tam_poblacion"])),
             "generaciones": int(request.form.get("generaciones", AG_CONFIG_DEFECTO["generaciones"])),
             "prob_cruza": float(request.form.get("prob_cruza", AG_CONFIG_DEFECTO["prob_cruza"])),
-            "prob_mutacion": float(request.form.get("prob_mutacion", AG_CONFIG_DEFECTO["prob_mutacion"])),
+            "prob_mut_ind": float(request.form.get("prob_mut_ind", AG_CONFIG_DEFECTO["prob_mut_ind"])),
+            "prob_mut_gen": float(request.form.get("prob_mut_gen", AG_CONFIG_DEFECTO["prob_mut_gen"])),
             "pesos": AG_CONFIG_DEFECTO["pesos"],
         }
         resultado = ejecutar_escenario(ag_config=ag_config, escenario_nombre="escenario_web",

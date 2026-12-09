@@ -22,8 +22,9 @@ def ejecutar_escenario(motos_path: str = None, paquetes_path: str = None,
         tam_poblacion=ag_config["tam_poblacion"],
         generaciones=ag_config["generaciones"],
         prob_cruza=ag_config["prob_cruza"],
-        prob_mutacion=ag_config["prob_mutacion"],
-        pesos=ag_config["pesos"],
+        prob_mut_ind=ag_config["prob_mut_ind"],
+        prob_mut_gen=ag_config["prob_mut_gen"],
+        pesos=ag_config.get("pesos"),
     )
 
     out_dir = os.path.join(OUTPUT_DIR, escenario_nombre)
