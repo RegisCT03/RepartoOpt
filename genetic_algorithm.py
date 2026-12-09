@@ -17,11 +17,15 @@ def _peso_volumen_grupo(genes_grupo, paquetes_por_id):
     volumen = sum(paquetes_por_id[g.paquete_id].volumen_m3 for g in genes_grupo)
     return peso, volumen
 
+FIRMA_MODO = "asignacion"
 
 def _firma(individuo: Individuo) -> tuple:
+    if FIRMA_MODO == "asignacion":
+        return tuple(sorted((g.paquete_id, g.moto_id, g.viaje_id) for g in individuo.genes))
+    if FIRMA_MODO == "ruta":
+        return tuple(sorted((g.paquete_id, g.moto_id, g.viaje_id, g.orden) for g in individuo.genes))
     return tuple(sorted((g.paquete_id, g.moto_id, g.viaje_id, g.posicion, g.orden)
                         for g in individuo.genes))
-
 
 def _viaje_sesgado(moto: Motocicleta) -> int:
     viajes = list(range(1, moto.viajes_max_por_dia + 1))
@@ -102,7 +106,7 @@ def _normalizar_orden(individuo: Individuo):
         for i, g in enumerate(grupo, start=1):
             g.orden = i
 
-def calcular_aprovechamiento(individuo: Individuo, motos: List[Motocicleta],  paquetes: List[Paquete]) -> float:
+def calcular_aprovechamiento(individuo: Individuo, motos: List[Motocicleta], paquetes: List[Paquete]) -> float:
     paquetes_por_id = {p.paquete_id: p for p in paquetes}
     motos_por_id = {m.moto_id: m for m in motos}
     combos = {(g.moto_id, g.viaje_id) for g in individuo.genes}
@@ -173,7 +177,6 @@ def calcular_violaciones_fragilidad(individuo: Individuo, paquetes: List[Paquete
 
 def calcular_exceso_capacidad(individuo: Individuo, motos: List[Motocicleta],
                               paquetes: List[Paquete]) -> float:
-    """Suma del exceso relativo de peso/volumen (0 = solución válida)."""
     paquetes_por_id = {p.paquete_id: p for p in paquetes}
     motos_por_id = {m.moto_id: m for m in motos}
     grupos = defaultdict(list)
@@ -250,13 +253,11 @@ def generar_parejas(poblacion: List[Individuo]) -> List[Tuple[Individuo, Individ
 
 def cruza(padre1: Individuo, padre2: Individuo, paquetes: List[Paquete],
           motos: List[Motocicleta]) -> Tuple[Individuo, Individuo]:
-    """Cruza por bloques: el hijo hereda rutas (moto-viaje) completas de un padre y el
-    resto de los paquetes del otro. Conserva los 'bloques' buenos (paquetes que van bien juntos)."""
     g1 = {g.paquete_id: g for g in padre1.genes}
     g2 = {g.paquete_id: g for g in padre2.genes}
     grupos = sorted({(g.moto_id, g.viaje_id) for g in padre1.genes})
     elegidos = {k for k in grupos if random.random() < 0.5}
-    if not elegidos:                       # al menos un bloque
+    if not elegidos:
         elegidos = {random.choice(grupos)}
 
     def hijo(a, b):
@@ -331,7 +332,9 @@ def ejecutar_ag(paquetes: List[Paquete], motos: List[Motocicleta],
                 prob_cruza: float = 0.70, prob_mut_ind: float = 0.30,
                 prob_mut_gen: float = 0.25,
                 pesos: Dict[str, float] = None,
-                paciencia: int = 5, frac_inmigrantes: float = 0.5) -> Dict:
+                paciencia: int = None, frac_inmigrantes: float = 0.5) -> Dict:
+    if paciencia is None:
+        paciencia = 5 if tam_poblacion <= 20 else 0
 
     poblacion = inicializar_poblacion(tam_poblacion, paquetes, motos)
     for ind in poblacion:
@@ -362,7 +365,7 @@ def ejecutar_ag(paquetes: List[Paquete], motos: List[Motocicleta],
         mejor = poblacion[0].aptitud
         sin_mejora = 0 if mejor > mejor_previo + 1e-12 else sin_mejora + 1
         mejor_previo = max(mejor, mejor_previo)
-        if sin_mejora >= paciencia and tam_poblacion >= 4:
+        if paciencia and sin_mejora >= paciencia and tam_poblacion >= 4:
             n_inm = max(1, int(frac_inmigrantes * tam_poblacion))
             nuevos = [generar_individuo(paquetes, motos, heuristico=(i % 2 == 0))
                       for i in range(n_inm)]
