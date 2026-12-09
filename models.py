@@ -1,20 +1,15 @@
-
 from dataclasses import dataclass, field
 from typing import List
 
-
 URGENCIA_PESO = {"alta": 3, "media": 2, "baja": 1}
-
 
 def hora_a_min(hora: str) -> int:
     hh, mm = hora.split(":")
     return int(hh) * 60 + int(mm)
 
-
 def min_a_hora(minutos: float) -> str:
     m = int(round(minutos))
     return f"{m // 60:02d}:{m % 60:02d}"
-
 
 @dataclass
 class Paquete:

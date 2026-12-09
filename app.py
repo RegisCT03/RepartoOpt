@@ -1,18 +1,13 @@
-
 import json
 import os
-
 from flask import Blueprint, render_template, request, send_file
-
 from config import AG_CONFIG_DEFECTO
 from models import Paquete, hora_a_min
 from repartoopt_core import ejecutar_escenario
 from reparto_knowledge import cargar_motos, cargar_paquetes, cargar_distancias, DATOS_DIR
 
 bp = Blueprint("main", __name__)
-
 URGENCIAS_VALIDAS = {"alta", "media", "baja"}
-
 
 def _leer_paquetes_subidos(archivo):
     try:
@@ -48,19 +43,16 @@ def _leer_paquetes_subidos(archivo):
         return None, "Hay paquetes con paquete_id repetido."
     return paquetes, None
 
-
 @bp.route("/")
 def index():
     motos = cargar_motos()
     paquetes = cargar_paquetes()
     return render_template("index.html", motos=motos, paquetes=paquetes)
 
-
 @bp.route("/descargar/paquetes_ejemplo")
 def descargar_ejemplo():
     return send_file(os.path.join(DATOS_DIR, "paquetes_dataset.json"),
                      as_attachment=True, download_name="paquetes_ejemplo.json")
-
 
 @bp.route("/configurar", methods=["GET", "POST"])
 def configurar():
@@ -85,7 +77,6 @@ def configurar():
         return render_template("resultados.html", resultado=resultado)
 
     return render_template("configuracion.html", config=AG_CONFIG_DEFECTO, error=None)
-
 
 @bp.route("/resultados")
 def resultados():
